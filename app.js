@@ -1,13 +1,13 @@
 import { createUserWithEmailAndPassword, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { auth } from "../js/firebase.js";
+import { auth } from "firebase.js";
 import {
   subscribeCities, subscribeContentMeta, subscribeDietPlans, subscribeDietQuestions,
   subscribeHospitals, subscribePcosGuide, subscribePcosPlans, subscribeTags,
-} from "../js/data.js";
-import { renderIcons } from "../js/icons.js";
+} from "data.js";
+import { renderIcons } from "icons.js";
 import {
   SAMPLE_DIET_PLAN_ADDITIONS, SAMPLE_DIET_PLANS, SAMPLE_PCOS_GUIDE, SAMPLE_PCOS_PLANS,
-} from "../js/sample-content.js";
+} from "sample-content.js";
 
 const $ = (selector) => document.querySelector(selector);
 const state = {
