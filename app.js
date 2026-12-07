@@ -532,16 +532,17 @@ function pcosPlanCard(plan) {
 const BUNDLED_MEAL_IMAGES = new Set(["meal-colorful-plate.jpg", "meal-green-bowl.jpg", "meal-grain-bowl.jpg"]);
 
 function bundledAssetUrl(fileName) {
-  return new URL(`../assets/${fileName}`, document.baseURI).href;
+  // Images are stored beside index.html, app.js, and styles.css.
+  const cleanName = String(fileName || "").trim().replace(/^(?:\.\/|assets\/)+/i, "");
+  return new URL(`./${cleanName}`, document.baseURI).href;
 }
 
 function safeMealImage(value) {
-  const image = String(value || "").replace(/^\//, "");
+  const image = String(value || "").trim().replace(/^\.\//, "").replace(/^assets\//i, "");
   if (image.length <= 480000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)) return image;
-  if (!/^assets\/meal-[a-z0-9-]+\.jpg$/.test(image)) return "";
-  const fileName = image.slice("assets/".length);
-  if (fileName === "meal-breakfast.jpg") return bundledAssetUrl("meal-colorful-plate.jpg");
-  return BUNDLED_MEAL_IMAGES.has(fileName) ? bundledAssetUrl(fileName) : "";
+  if (!/^meal-[a-z0-9-]+\.jpg$/i.test(image)) return "";
+  if (image.toLowerCase() === "meal-breakfast.jpg") return bundledAssetUrl("meal-colorful-plate.jpg");
+  return BUNDLED_MEAL_IMAGES.has(image) ? bundledAssetUrl(image) : "";
 }
 
 function closeDietPlanDetails() {
@@ -600,7 +601,7 @@ function renderHospitals() {
 function hospitalCard(hospital) {
   const rating = Number(hospital.rating || 0);
   const ratingText = Number.isFinite(rating) ? rating.toFixed(1) : "0.0";
-  const images = Array.isArray(hospital.images) ? hospital.images.filter(isSafeImageUrl) : [];
+  const images = Array.isArray(hospital.images) ? hospital.images.map(resolveHospitalImage).filter(Boolean) : [];
   const tags = state.tags.filter((tag) => Array.isArray(hospital.tagIds) && hospital.tagIds.includes(tag.id));
   const phone = String(hospital.callPhoneNumber || "");
   const phoneHref = phone.replace(/[^\d+*#]/g, "");
@@ -619,7 +620,7 @@ function hospitalCard(hospital) {
   const openingHours = String(hospital.openingHours || "");
   const isFavorite = state.favorites.has(hospital.id);
   return `<article class="hospital-card">
-    <div class="hospital-photo">${images[0] ? `<img loading="lazy" src="${escapeAttribute(images[0])}" alt="${escapeAttribute(hospital.name || "Hospital")}">` : `<div class="photo-fallback"><img src="${escapeAttribute(bundledAssetUrl("hospital-corridor.jpg"))}" alt="" loading="lazy"><span><i data-icon="building-2"></i></span><small>Representative hospital photo</small></div>`}<span class="photo-type"><i data-icon="stethoscope"></i>${escapeHtml(hospitalType)}</span>${images.length > 1 ? `<span class="photo-count"><i data-icon="image-plus"></i>${images.length} photos</span>` : ""}<button class="favorite-toggle ${isFavorite ? "saved" : ""}" type="button" data-favorite-toggle="${escapeAttribute(hospital.id)}" aria-label="${isFavorite ? "Remove" : "Save"} ${escapeAttribute(hospital.name || "hospital")} ${isFavorite ? "from" : "to"} favorites" aria-pressed="${isFavorite}"><i data-icon="heart"></i></button><div class="photo-rating"><span><i data-icon="star"></i><b>${escapeHtml(ratingText)}</b></span><small>${escapeHtml(reviewLabel)}</small></div></div>
+    <div class="hospital-photo">${images[0] ? `<img loading="lazy" src="${escapeAttribute(images[0])}" alt="${escapeAttribute(hospital.name || "Hospital")}">` : `<div class="photo-fallback"><img src="${escapeAttribute(bundledAssetUrl("hospital-room.jpg"))}" alt="" loading="lazy"><span><i data-icon="building-2"></i></span><small>Representative hospital photo</small></div>`}<span class="photo-type"><i data-icon="stethoscope"></i>${escapeHtml(hospitalType)}</span>${images.length > 1 ? `<span class="photo-count"><i data-icon="image-plus"></i>${images.length} photos</span>` : ""}<button class="favorite-toggle ${isFavorite ? "saved" : ""}" type="button" data-favorite-toggle="${escapeAttribute(hospital.id)}" aria-label="${isFavorite ? "Remove" : "Save"} ${escapeAttribute(hospital.name || "hospital")} ${isFavorite ? "from" : "to"} favorites" aria-pressed="${isFavorite}"><i data-icon="heart"></i></button><div class="photo-rating"><span><i data-icon="star"></i><b>${escapeHtml(ratingText)}</b></span><small>${escapeHtml(reviewLabel)}</small></div></div>
     <div class="hospital-info">
       <div class="hospital-top"><div class="hospital-title"><h3>${escapeHtml(hospital.name || "Hospital")}</h3><div class="hospital-place"><i data-icon="map-pin"></i>${escapeHtml([hospital.district, hospital.city].filter(Boolean).join(", "))}</div></div></div>
       <p class="hospital-summary">${escapeHtml(hospital.summarizedReview || "Hospital details and care information are available. Contact the hospital to learn more.")}</p>
@@ -719,9 +720,22 @@ function showToast(message, isError = false) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-function isSafeImageUrl(value) {
-  if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value || "")) return true;
-  try { return new URL(value).protocol === "https:"; } catch { return false; }
+function resolveHospitalImage(value) {
+  const image = String(value || "").trim();
+  if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(image)) return image;
+
+  // Keep secure remote image URLs unchanged.
+  try {
+    const url = new URL(image);
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    // A plain filename is a local image in the same folder as index.html.
+  }
+
+  // Accept both old "assets/name.jpg" values and new flat "name.jpg" values.
+  const fileName = image.replace(/^\.\//, "").replace(/^assets\//i, "");
+  if (!/^[a-z0-9][a-z0-9._-]*\.(?:jpe?g|png|webp|gif)$/i.test(fileName)) return "";
+  return bundledAssetUrl(fileName);
 }
 
 function safeColor(value) {
