@@ -1,4 +1,3 @@
-
 import {
   onValue,
   push,
@@ -27,6 +26,7 @@ export const subscribePcosPlans = (callback, onError) => subscribe("pcosPlans", 
 export const subscribeAdmin = (uid, callback, onError) => onValue(ref(database, `admins/${uid}`), (snap) => callback(snap.val() === true), onError);
 export const subscribePcosGuide = (callback, onError = () => {}) => onValue(ref(database, "pcosGuide/guide"), (snapshot) => callback(snapshot.val()), onError);
 export const subscribeContentMeta = (callback, onError = () => {}) => onValue(ref(database, "contentMeta"), (snapshot) => callback(snapshot.val() || {}), onError);
+
 export function createHospitalId() {
   const record = push(ref(database, "hospitals"));
   if (!record.key) throw new Error("Could not allocate a hospital ID.");
