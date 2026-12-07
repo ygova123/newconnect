@@ -1,7 +1,7 @@
 import {
   onValue, push, ref, remove, runTransaction, set, update,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-import { database } from "./firebase.js";
+import { database } from "firebase.js";
 
 function subscribe(path, callback, onError = () => {}) {
   return onValue(ref(database, path), (snapshot) => {
