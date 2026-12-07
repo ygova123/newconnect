@@ -1,13 +1,39 @@
-import { createUserWithEmailAndPassword, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { auth } from "firebase.js";
+
 import {
-  subscribeCities, subscribeContentMeta, subscribeDietPlans, subscribeDietQuestions,
-  subscribeHospitals, subscribePcosGuide, subscribePcosPlans, subscribeTags,
-} from "data.js";
-import { renderIcons } from "icons.js";
+  createUserWithEmailAndPassword,
+  getRedirectResult,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import { auth } from "./firebase.js";
+
 import {
-  SAMPLE_DIET_PLAN_ADDITIONS, SAMPLE_DIET_PLANS, SAMPLE_PCOS_GUIDE, SAMPLE_PCOS_PLANS,
-} from "sample-content.js";
+  subscribeCities,
+  subscribeContentMeta,
+  subscribeDietPlans,
+  subscribeDietQuestions,
+  subscribeHospitals,
+  subscribePcosGuide,
+  subscribePcosPlans,
+  subscribeTags
+} from "./data.js";
+
+import { renderIcons } from "./icons.js";
+
+import {
+  SAMPLE_DIET_PLAN_ADDITIONS,
+  SAMPLE_DIET_PLANS,
+  SAMPLE_PCOS_GUIDE,
+  SAMPLE_PCOS_PLANS
+} from "./sample-content.js";
+
 
 const $ = (selector) => document.querySelector(selector);
 const state = {
